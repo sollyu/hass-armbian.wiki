@@ -16,15 +16,8 @@ fi
 
 echo "[3/8] 检查是否已经安装……"
 if [ -d $PWD/hass-armbian ] ; then
-    read -p "      删除当前配置？[y/N]: " REPLACE
-    case $REPLACE in
-        [yY])
-            rm -rf $PWD/hass-armbian
-            ;;
-        *)
-            exit 1
-            ;;
-    esac
+    echo "      [错误]当前目录已经有配置文件"
+    exit 1
 fi
 
 echo "[3/8] 下载项目hass-armbian"
