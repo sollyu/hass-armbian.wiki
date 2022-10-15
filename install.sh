@@ -3,48 +3,81 @@
 echo "[1/8] 检查Docker是否已安装……"
 docker -v > /dev/null 2>&1
 if [ $? -ne  0 ]; then
-	echo "     请先安装Docker。"
+    echo "[\e[31m错误\e[0m]请先安装Docker"
+    echo "      推荐国内安装地址：\e[32mhttps://mirror.sjtu.edu.cn/docs/docker-ce\e[0m"
     exit 1
 fi
 
 echo "[2/8] 检查DockerCompose是否已安装……"
 docker-compose -v > /dev/null 2>&1
 if [ $? -ne  0 ]; then
-    echo "     请先安装DockerCompose。"
+    echo "[\e[31m错误\e[0m]请先安装DockerCompose"
+    echo "      推荐执行命令：\e[32mapt install docker-compose\e[0m"
     exit 1
 fi
 
 echo "[3/8] 检查是否已经安装……"
 if [ -d $PWD/hass-armbian ] ; then
-    echo "      [错误]当前目录已经有配置文件"
+    echo "[\e[31m错误\e[0m]当前目录已经有配置文件"
+    echo "      可\e[31m删除\e[0m当前目录下\e[35mhass-armbian\e[0m文件夹"
+    echo "      或者改变当前命令执行目录"
     exit 1
 fi
 
-echo "[3/8] 下载项目hass-armbian"
-git clone https://ghproxy.com/https://github.com/sollyu/hass-armbian.git  > /dev/null 2>&1
+echo "[3/8] 下载项目hass-armbian……"
+git clone https://ghproxy.com/https://github.com/sollyu/hass-armbian.git > /dev/null 2>&1
+if [ $? -ne  0 ]; then
+    echo "     [\e[31m错误\e[0m]下载项目失败请重试"
+    exit 1
+fi
 
 cd $PWD/hass-armbian
 
-echo "[4/8] 下载/更新最新镜像"
+echo "[4/8] 下载/更新最新镜像……"
+echo "      下载速度根据当前网络情况而定"
+echo "      因镜像存储在国外服务器，脸黑的时候可能会下载好几个小时"
 docker-compose pull
+if [ $? -ne  0 ]; then
+    echo "     [\e[31m错误\e[0m]下载/更新最新镜像失败请重试"
+    exit 1
+fi
 
-echo "[5/8] 第一次启动，需要等待1分钟"
+echo ""
+echo "[5/8] 第一次启动所有服务"
 docker-compose up --remove-orphans -d
+if [ $? -ne  0 ]; then
+    echo "[\e[31m错误\e[0m]启动服务失败，请检测当前是否有同类型服务在运行"
+    exit 1
+fi
 
+echo ""
 echo "[5/8] 等待30秒"
-sleep 60
+sleep 30
 
 echo "[6/8] 替换配置文件"
 mv hass/configuration.replace.yaml hass/configuration.yaml
+if [ $? -ne  0 ]; then
+    echo "[\e[31m错误\e[0m]替换配置文件，请携带日志提交BUG"
+    echo "      提交地址：https://github.com/sollyu/hass-armbian/issues"
+    exit 1
+fi
 
 echo "[7/8] 重启HASS服务"
-docker restart HomeAssistant
+docker restart HomeAssistant > /dev/null 2>&1
+if [ $? -ne  0 ]; then
+    echo "     [\e[31m错误\e[0m]重启服务失败，请携带日志提交BUG"
+    echo "           提交地址：https://github.com/sollyu/hass-armbian/issues"
+    exit 1
+fi
 
+echo "[8/8] \e[32m配置已经完成\e[0m"
 ip_v4=`ifconfig eth0 | egrep -o "([0-9]{1,3}\.){3}[0-9]{1,3}" | head -n 1`
-echo "[8/8] 🎉 配置已经完成"
-echo "[8/8] 记得配置您电脑或路由器的hosts文件，配置如下："
+echo "      记得配置您电脑或路由器的hosts文件，配置如下："
 echo ""
 echo "${ip_v4}  docker.home.com"
 echo "${ip_v4}  red.home.com"
 echo "${ip_v4}  hass.home.com"
+echo ""
+echo "     如果好用记得给项目点个Start（比心~）"
+echo "     项目地址：\e[31mhttps://github.com/sollyu/hass-armbian\e[0m"
 echo ""
