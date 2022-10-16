@@ -1,6 +1,11 @@
 #!/bin/bash
 
-echo "[1/8] 检查Docker是否已安装……"
+echo -e "[\e[32m提示\e[0m]感谢使用hass-armbian一键安装工具，如果对您有所帮助记得\e[31m一键三连\e[0m。"
+echo -e "      项目地址：https://github.com/sollyu/hass-armbian"
+echo -e "      视频教程：https://www.bilibili.com/video/BV1HV4y1V7QM"
+echo -e "      脚本版本：1.0.5"
+echo -e "===================================================================="
+echo -e "[1/8 ]检查Docker是否已安装……"
 docker -v > /dev/null 2>&1
 if [ $? -ne  0 ]; then
     echo "[\e[31m错误\e[0m]请先安装Docker"
@@ -8,76 +13,73 @@ if [ $? -ne  0 ]; then
     exit 1
 fi
 
-echo "[2/8] 检查DockerCompose是否已安装……"
+echo "[2/8 ]检查DockerCompose是否已安装……"
 docker-compose -v > /dev/null 2>&1
 if [ $? -ne  0 ]; then
-    echo "[\e[31m错误\e[0m]请先安装DockerCompose"
-    echo "      推荐执行命令：\e[32mapt install docker-compose\e[0m"
+    echo -e "[\e[31m错误\e[0m]请先安装DockerCompose"
+    echo -e "      推荐执行命令：\e[32mapt install docker-compose\e[0m"
     exit 1
 fi
 
-echo "[3/8] 检查是否已经安装……"
+echo "[3/8 ]检查是否已经安装……"
 if [ -d $PWD/hass-armbian ] ; then
-    echo "[\e[31m错误\e[0m]当前目录已经有配置文件"
-    echo "      可\e[31m删除\e[0m当前目录下\e[35mhass-armbian\e[0m文件夹"
-    echo "      或者改变当前命令执行目录"
+    echo -e "[\e[31m错误\e[0m]当前目录已经有配置文件"
+    echo -e "      可\e[31m删除\e[0m当前目录下\e[35mhass-armbian\e[0m文件夹"
+    echo -e "      或者改变当前命令执行目录"
     exit 1
 fi
 
-echo "[3/8] 下载项目hass-armbian……"
+echo "[3/8 ]下载项目hass-armbian……"
 git clone https://ghproxy.com/https://github.com/sollyu/hass-armbian.git > /dev/null 2>&1
 if [ $? -ne  0 ]; then
-    echo "     [\e[31m错误\e[0m]下载项目失败请重试"
+    echo -e "     [\e[31m错误\e[0m]下载项目失败请重试"
     exit 1
 fi
 
 cd $PWD/hass-armbian
 
-echo "[4/8] 下载/更新最新镜像……"
-echo "      下载速度根据当前网络情况而定"
-echo "      因镜像存储在国外服务器，脸黑的时候可能会下载好几个小时"
+echo -e "[4/8 ]下载/更新最新镜像……"
+echo -e "      下载速度根据当前网络情况而定"
+echo -e "      因镜像存储在国外服务器，脸黑的时候可能会下载好几个小时"
 docker-compose pull
 if [ $? -ne  0 ]; then
-    echo "     [\e[31m错误\e[0m]下载/更新最新镜像失败请重试"
+    echo -e "     [\e[31m错误\e[0m]下载/更新最新镜像失败请重试"
     exit 1
 fi
 
-echo ""
-echo "[5/8] 第一次启动所有服务"
+echo -e ""
+echo -e "[5/8 ]第一次启动所有服务"
 docker-compose up --remove-orphans -d
 if [ $? -ne  0 ]; then
-    echo "[\e[31m错误\e[0m]启动服务失败，请检测当前是否有同类型服务在运行"
+    echo -e "[\e[31m错误\e[0m]启动服务失败，请检测当前是否有同类型服务在运行"
     exit 1
 fi
 
-echo ""
-echo "[5/8] 等待30秒"
-sleep 30
+echo -e ""
+echo -e "[5/8 ]等待15秒进行后续操作"
+sleep 15
 
-echo "[6/8] 替换配置文件"
+echo -e "[6/8 ]替换配置文件"
 mv hass/configuration.replace.yaml hass/configuration.yaml
 if [ $? -ne  0 ]; then
-    echo "[\e[31m错误\e[0m]替换配置文件，请携带日志提交BUG"
-    echo "      提交地址：https://github.com/sollyu/hass-armbian/issues"
+    echo -e "[\e[31m错误\e[0m]替换配置文件，请携带日志提交BUG"
+    echo -e "      提交地址：https://github.com/sollyu/hass-armbian/issues"
     exit 1
 fi
 
-echo "[7/8] 重启HASS服务"
+echo -e "[7/8 ]重启HASS服务"
 docker restart HomeAssistant > /dev/null 2>&1
 if [ $? -ne  0 ]; then
-    echo "     [\e[31m错误\e[0m]重启服务失败，请携带日志提交BUG"
-    echo "           提交地址：https://github.com/sollyu/hass-armbian/issues"
+    echo -e "     [\e[31m错误\e[0m]重启服务失败，请携带日志提交BUG"
+    echo -e "           提交地址：https://github.com/sollyu/hass-armbian/issues"
     exit 1
 fi
 
-echo "[8/8] \e[32m配置已经完成\e[0m"
+echo -e "[8/8 ]\e[32m配置已经完成\e[0m。好用记得给项目点个Start（比心~）"
 ip_v4=`ifconfig eth0 | egrep -o "([0-9]{1,3}\.){3}[0-9]{1,3}" | head -n 1`
-echo "      记得配置您电脑或路由器的hosts文件，配置如下："
-echo ""
-echo "${ip_v4}  docker.home.com"
-echo "${ip_v4}  red.home.com"
-echo "${ip_v4}  hass.home.com"
-echo ""
-echo "     如果好用记得给项目点个Start（比心~）"
-echo "     项目地址：\e[31mhttps://github.com/sollyu/hass-armbian\e[0m"
-echo ""
+echo -e "[\e[35m提示\e[0m]记得配置您电脑或路由器的hosts文件，配置如下："
+echo -e ""
+echo -e "${ip_v4}  docker.home.com"
+echo -e "${ip_v4}  red.home.com"
+echo -e "${ip_v4}  hass.home.com"
+echo -e ""
