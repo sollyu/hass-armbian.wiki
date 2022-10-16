@@ -67,18 +67,17 @@ if ! docker-compose up --remove-orphans -d; then
 fi
 
 echo -e ""
-echo -e "[5/8 ]等待15秒进行后续操作"
-sleep 5
-if ! docker exec -it HomeAssistant /bin/bash -c "chmod +x /config/ldap-auth.sh" >/dev/null 2>&1; then
-    echo -e "[\e[31m错误\e[0m]改变ldap-auth.sh权限失败"
-    exit 1
-fi
-sleep 10
+echo -e "[5/8 ]等待30秒进行后续操作"
+sleep 30
 
 echo -e "[6/8 ]替换配置文件"
 if ! mv hass/configuration.replace.yaml hass/configuration.yaml; then
     echo -e "[\e[31m错误\e[0m]替换配置文件，请携带日志提交BUG"
     echo -e "      提交地址：https://github.com/$git_repo/issues"
+    exit 1
+fi
+if ! docker exec -it HomeAssistant /bin/bash -c "chmod +x /config/ldap-auth.sh" >/dev/null 2>&1; then
+    echo -e "[\e[31m错误\e[0m]改变ldap-auth.sh权限失败"
     exit 1
 fi
 
