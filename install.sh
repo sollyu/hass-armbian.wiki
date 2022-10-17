@@ -1,6 +1,6 @@
 #!/bin/bash
 
-version="1.0.5"
+version="1.0.6"
 git_repo="sollyu/hass-armbian"
 
 echo -e "[\e[32m提示\e[0m]感谢使用hass-armbian一键安装工具，如果对您有所帮助记得\e[31m一键三连\e[0m。"
@@ -67,8 +67,8 @@ if ! docker-compose up --remove-orphans -d; then
 fi
 
 echo -e ""
-echo -e "[5/8 ]等待30秒进行后续操作"
-sleep 30
+echo -e "[5/8 ]等待20秒进行后续操作"
+sleep 20
 
 echo -e "[6/8 ]替换配置文件"
 if ! mv hass/configuration.replace.yaml hass/configuration.yaml; then
@@ -76,7 +76,7 @@ if ! mv hass/configuration.replace.yaml hass/configuration.yaml; then
     echo -e "      提交地址：https://github.com/$git_repo/issues"
     exit 1
 fi
-if ! docker exec -it HomeAssistant /bin/bash -c "chmod +x /config/ldap-auth.sh" >/dev/null 2>&1; then
+if ! docker exec -i HomeAssistant /bin/bash -c "chmod +x /config/ldap-auth.sh" >/dev/null 2>&1; then
     echo -e "[\e[31m错误\e[0m]改变ldap-auth.sh权限失败"
     exit 1
 fi
