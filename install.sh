@@ -1,6 +1,6 @@
 #!/bin/bash
 
-version="1.0.6"
+version="1.0.7"
 git_repo="sollyu/hass-armbian"
 
 echo -e "[\e[32m提示\e[0m]感谢使用hass-armbian一键安装工具，如果对您有所帮助记得\e[31m一键三连\e[0m。"
@@ -52,8 +52,7 @@ if ! cd "$PWD"/hass-armbian; then
 fi
 
 echo -e "[4/8 ]下载/更新最新镜像……"
-echo -e "      下载速度根据当前网络情况而定"
-echo -e "      因镜像存储在国外服务器，脸黑的时候可能会下载好几个小时"
+echo -e "      下载速度根据当前网络情况而定，在下载前最好配置好Docker的中国镜像"
 if ! docker-compose pull; then
     echo -e "     [\e[31m错误\e[0m]下载/更新最新镜像失败请重试"
     exit 1
@@ -76,7 +75,8 @@ if ! mv hass/configuration.replace.yaml hass/configuration.yaml; then
     echo -e "      提交地址：https://github.com/$git_repo/issues"
     exit 1
 fi
-if ! docker exec -i HomeAssistant /bin/bash -c "chmod +x /config/ldap-auth.sh" >/dev/null 2>&1; then
+
+if ! docker exec HomeAssistant /bin/bash -c "chmod +x /config/ldap-auth.sh"; then
     echo -e "[\e[31m错误\e[0m]改变ldap-auth.sh权限失败"
     exit 1
 fi
