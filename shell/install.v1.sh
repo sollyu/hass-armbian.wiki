@@ -150,7 +150,7 @@ function WaitAndReplaceConfigFileAndInstallHacs() {
         REPO_PATH=hacs-china/integration \
         ARCHIVE_TAG=china \
         bash -  >/dev/null 2>&1; then
-        PrintLog "[${COLOR_RED}错误${COLOR_END}]安装HACS失败，请携带日志提交BUG"
+        PrintLog "[${COLOR_RED}错误${COLOR_END}]安装HACS失败！关闭所有服务！请携带日志提交BUG"
         PrintLog "      提交地址：https://github.com/sollyu/hass-armbian/issues"
 
         if ! cd "$pwd"/hass-armbian; then
