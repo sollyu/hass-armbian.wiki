@@ -1,12 +1,12 @@
-## 说明
+## 🧭 说明
 
 可能大家不是很需要一键配置那么复杂东西，这里把我一些服务拆开，方便按需挑选服务。
 
-一下的命令直接在`盒子`、`N1`的ssh中执行，但是前提是装好了Docker。
+下面的命令直接在`盒子`、`N1`的`SSH`中执行。但是前提是装好了Docker。
 
-> 如果你连SSH是啥都不知道，我不建议你折腾这玩意。
+> ⚠️ 如果你连SSH是啥都不知道，我不建议你折腾这玩意。
 
-## 国内源
+## 🇨🇳 国内源
 
 正常情况下配置docker的文件在`/etc/docker/daemon.json`这里。
 
@@ -38,7 +38,7 @@ systemctl restart docker
 docker info --format '{{ .RegistryConfig.Mirrors }}'
 ```
 
-## HomeAssistant
+## 🏠 HomeAssistant
 
 ```bash
 docker run \
@@ -59,13 +59,13 @@ docker run \
 > ##### 备注
 > 端口号：8123
 
-## HACS
+## ⛽️ HACS
 
 ```bash
 docker exec -it HomeAssistant bash -c "wget -O - https://hacs.vip/get | HUB_DOMAIN=ghproxy.com/github.com bash -"
 ```
 
-## NodeRed
+## 🧰 NodeRed
 
 ```bash
 docker run \
@@ -88,7 +88,7 @@ docker run \
 >
 > 需要安装插件：node-red-contrib-home-assistant-websocket
 
-## 自动更新
+## 🔄 自动更新
 
 ```bash
 docker run \
@@ -109,7 +109,7 @@ docker run \
 >
 > 这个会更新当前Docker里跑的全部容器，如果不需要全部都更新，请自行配置
 
-## 青龙面板
+## 🐉 青龙面板
 
 ```bash
 docker run \
